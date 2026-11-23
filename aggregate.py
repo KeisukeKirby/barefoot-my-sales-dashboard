@@ -210,7 +210,10 @@ def classify(d):
     # (2026-11-15 の INV-261 は 'Grab Express fees to JW Marriott KL' RM17.80)。
     # 金額は注文合計に残るが、足数には数えない。
     low = name.lower()
-    if 'courier fee' in low or (not sku and 'fee' in low):
+    # fee / delivery / courier / shipping のどれかが入る SKU 無しの行
+    # (11/15 は 'Grab Express fees...'、11/21 は 'Grab Express delivery...' だった)
+    if 'courier fee' in low or (not sku and any(
+            w in low for w in ('fee', 'delivery', 'courier', 'shipping', 'postage'))):
         return ('配送料', 'その他', 'fee', None, None)
     for pre, model, brand, cat in MODEL:
         if sku.startswith(pre): break
@@ -367,9 +370,12 @@ COMPANY_OK = {
 }
 company_orders = {}
 for d in data:
-    if (d.get('billing_company', '').strip() and d['order_id'] not in WHOLESALE
+    # 'NA' / '-' は会社欄の埋め草。個人客が必須欄を埋めただけなので法人扱いしない
+    _co = d.get('billing_company', '').strip()
+    if (_co and _co.upper() not in ('NA', 'N/A', '-', 'NIL', 'NONE')
+            and d['order_id'] not in WHOLESALE
             and d['order_id'] not in COMPANY_OK):
-        company_orders[d['order_id']] = d['billing_company'].strip()
+        company_orders[d['order_id']] = _co
 if company_orders:
     print()
     print('!' * 72)
