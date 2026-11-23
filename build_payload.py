@@ -66,6 +66,29 @@ def ison(o):
 def iswh(o):
     return o['seg'] == u'卸売'                     # 法人向け。1件で桁が違うので必ず分ける
 
+# exclude: 会期中でも会場ではない伝票。#1 は同じ日に JB 店も開けていたので、
+# 店で売れた3伝票をオーナーが特定して除いている(2026-11-19 Keisuke)。
+EVENTS = [
+    dict(id='kl1', label=u'KL ポップアップ #1',
+         place=u'クアラルンプール', start='2026-08-27', end='2026-08-27',
+         exclude=['100', '101', '102'],
+         note=u'同日の JB 店の3伝票(#100 ソックス・#101 V-Soul・#102 Trailope)を除いた数字です'),
+    dict(id='kl2', label=u'KL ポップアップ #2',
+         place=u'クアラルンプール', start='2026-11-13', end='2026-11-15',
+         note=u'会期中のオフライン伝票はすべて会場。JB 店の営業分は含みません'),
+]
+
+
+
+def isev(o):
+    """イベント会場の伝票か。月別・週別で店舗と色を分けるため、集計の手前で要る。"""
+    if not isoff(o):
+        return False
+    return any(e['start'] <= o['date'] <= e['end']
+               and o['order_id'] not in (e.get('exclude') or ())
+               for e in EVENTS)
+
+
 
 # データ基準日。エクスポートは注文のあった日しか教えてくれないので、
 # 「この日まで確認済み(売上ゼロの日を含む)」をここに置く。
@@ -173,6 +196,7 @@ def period_stats(a, b):
     l = [o for o in lost if a <= o['date'] <= b]
     u = [o for o in unpaid if a <= o['date'] <= b]
     so = [o for o in s if isoff(o)]
+    se = [o for o in so if isev(o)]          # 店舗の内数。引かずに別建てで持つ
     sn = [o for o in s if ison(o)]
     sw = [o for o in s if iswh(o)]
     nums = [n for n in (invnum(o) for o in s) if n is not None]
@@ -187,6 +211,8 @@ def period_stats(a, b):
     return dict(
         start=a, end=b, span=span, elapsed=elapsed, ongoing=(db > d1),
         off=R2(sum(o['total'] for o in so)), on=R2(sum(o['total'] for o in sn)),
+        ev=R2(sum(o['total'] for o in se)), ev_orders=len(se),
+        ev_units=sum(o['units'] for o in se),
         wh=R2(sum(o['total'] for o in sw)),
         rev=R2(sum(o['total'] for o in s)), orders=len(s), units=sum(o['units'] for o in s),
         off_orders=len(so), on_orders=len(sn), wh_orders=len(sw),
@@ -595,19 +621,6 @@ if STOCK:
 # (2026-11-16 Keisuke)。SiteGiant には会場を示す欄が無いので、
 # 「この日付のオフライン伝票」でしか切り出せない。会場と店を同じ日に
 # 動かした時はこの定義では分けられないので、その時は別の手を考えること。
-# exclude: 会期中でも会場ではない伝票。#1 は同じ日に JB 店も開けていたので、
-# 店で売れた3伝票をオーナーが特定して除いている(2026-11-19 Keisuke)。
-EVENTS = [
-    dict(id='kl1', label=u'KL ポップアップ #1',
-         place=u'クアラルンプール', start='2026-08-27', end='2026-08-27',
-         exclude=['100', '101', '102'],
-         note=u'同日の JB 店の3伝票(#100 ソックス・#101 V-Soul・#102 Trailope)を除いた数字です'),
-    dict(id='kl2', label=u'KL ポップアップ #2',
-         place=u'クアラルンプール', start='2026-11-13', end='2026-11-15',
-         note=u'会期中のオフライン伝票はすべて会場。JB 店の営業分は含みません'),
-]
-
-
 def event_block(ev):
     _ex = set(ev.get('exclude') or [])
     es = [o for o in sales if ev['start'] <= o['date'] <= ev['end'] and isoff(o)
