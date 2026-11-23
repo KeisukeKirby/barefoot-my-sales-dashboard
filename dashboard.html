@@ -322,6 +322,28 @@ tr.mtot td{color:var(--text-primary)}
 .kstat{font-size:.8rem;color:var(--text-secondary)}
 .kstat.dirty{color:var(--accent-orange)}
 
+/* イベントは会期ごとに畳んでおく。見出しを押すと開く。
+   中のモデル別・カラー別もそれぞれ別に開閉する。 */
+.evcard{border:1px solid var(--border-color);border-radius:var(--radius);
+  background-color:var(--bg-card);margin-bottom:1rem;overflow:hidden}
+.evhead,.subhead{display:flex;align-items:baseline;gap:.7rem;flex-wrap:wrap;width:100%;
+  background:none;border:0;cursor:pointer;text-align:left;color:var(--text-primary);
+  font-family:var(--font-heading);transition:var(--smooth)}
+.evhead{padding:1.1rem 1.4rem;font-size:1.15rem;font-weight:700}
+.evhead:hover,.subhead:hover{color:var(--accent-orange)}
+.evhead:focus-visible,.subhead:focus-visible{outline:2px solid var(--accent-blue);outline-offset:-2px}
+.evhead[aria-expanded="true"]{border-bottom:1px solid var(--border-color)}
+.evsub{font-family:var(--font-body);font-weight:400;font-size:.8rem;color:var(--text-secondary)}
+.evamt{margin-left:auto;font-size:1rem;font-weight:700;font-variant-numeric:tabular-nums;
+  color:var(--accent-orange)}
+.tw3{display:inline-block;transition:transform .2s;font-size:.75em;color:var(--text-muted)}
+[aria-expanded="true"] .tw3{transform:rotate(90deg);color:var(--accent-orange)}
+.evbody{padding:1.2rem 1.4rem 1.4rem}
+.subhead{padding:.7rem 0;font-size:1rem;font-weight:700;
+  border-top:1px solid var(--border-color);margin-top:1.2rem}
+.subcount{margin-left:auto;font-family:var(--font-body);font-weight:400;
+  font-size:.78rem;color:var(--text-muted)}
+
 /* ── Callouts ─────────────────────────────────────────── */
 .callout{
   background:linear-gradient(135deg,rgba(22,22,29,.9),rgba(30,30,40,.9));
@@ -358,6 +380,8 @@ tr.mtot td{color:var(--text-primary)}
   box-shadow:0 12px 40px rgba(0,0,0,.6);max-width:250px}
 #tip b{font-weight:700;font-variant-numeric:tabular-nums}
 #tip .r{display:flex;justify-content:space-between;gap:1rem;font-variant-numeric:tabular-nums}
+/* 内訳の行頭に棒グラフと同じ色の四角を置く。字下げの全角スペースの代わり */
+#tip .sw{width:9px;height:9px;border-radius:2px;margin-right:.45rem}
 #tip hr{border:0;border-top:1px solid rgba(255,255,255,.12);margin:.35rem 0}
 
 footer{border-top:1px solid var(--border-color);margin-top:1.5rem;padding:1.5rem 0 0;
@@ -920,6 +944,8 @@ const n1 = n => n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractio
 const rm = n => 'RM ' + n0(n);
 const rm2 = n => 'RM ' + n1(n);
 const pct = (a,b) => b ? (a/b*100).toFixed(1)+'%' : '—';
+// ツールチップの内訳につける色見本。棒グラフと同じ変数を参照する
+const SW = v => `<i class="sw" style="background:var(${v})"></i>`;
 // 点数は総数のうちシューズが何足かを併記する(残りはソックス類)
 const sub = t => ` <span style="color:var(--text-muted);font-size:.9em">(${t})</span>`;
 const uCell = (u, shoe) => `${u}${sub('靴'+shoe)}`;
@@ -1280,10 +1306,10 @@ function periodBar(hostId, rows, opts){
     const hit = svgEl('rect',{x:ML+step*i,y:MT,width:step,height:ph,class:'hit'});
     bindTip(hit, `<b>${esc(tl(r.label))}</b> ${esc(r.start)}〜${esc(r.end)}<hr>
       <div class="r"><span>売上</span><b>${rm2(r.rev)}</b></div>
-      <div class="r"><span>　店舗</span><span>${rm2(r.off - (r.ev||0))}</span></div>
-      ${r.ev>0?`<div class="r"><span>　イベント</span><span>${rm2(r.ev)}</span></div>`:''}
-      <div class="r"><span>　オンライン</span><span>${rm2(r.on)}</span></div>
-      ${r.wh>0?`<div class="r"><span>　卸売</span><span>${rm2(r.wh)}</span></div>`:''}
+      <div class="r"><span>${SW('--s1')}店舗</span><span>${rm2(r.off - (r.ev||0))}</span></div>
+      ${r.ev>0?`<div class="r"><span>${SW('--s-ev')}イベント</span><span>${rm2(r.ev)}</span></div>`:''}
+      <div class="r"><span>${SW('--s-online')}オンライン</span><span>${rm2(r.on)}</span></div>
+      ${r.wh>0?`<div class="r"><span>${SW('--s5')}卸売</span><span>${rm2(r.wh)}</span></div>`:''}
       <div class="r"><span>注文</span><span>${r.orders}</span></div>
       <div class="r"><span>点数(シューズのみ)</span><span>${r.units}(${r.shoe_units})</span></div>
       <div class="r"><span>客単価</span><span>${rm2(r.retail_aov)}</span></div>
@@ -1354,9 +1380,9 @@ section('b-daily', function(D, K, M){
       bindTip(hit, `<b>${esc(r.date)}(${wdOf(r.date)})</b>${closed?' <span style="color:var(--crit)">店舗休業日</span>':''}<hr>`
         + (tot>0
           ? `<div class="r"><span>売上</span><b>${rm2(tot)}</b></div>
-             <div class="r"><span>　店舗</span><span>${rm2(r.off)}</span></div>
-             <div class="r"><span>　オンライン</span><span>${rm2(r.on)}</span></div>
-             ${r.wh>0?`<div class="r"><span>　卸売</span><span>${rm2(r.wh)}</span></div>`:''}
+             <div class="r"><span>${SW('--s1')}店舗</span><span>${rm2(r.off)}</span></div>
+             <div class="r"><span>${SW('--s-online')}オンライン</span><span>${rm2(r.on)}</span></div>
+             ${r.wh>0?`<div class="r"><span>${SW('--s5')}卸売</span><span>${rm2(r.wh)}</span></div>`:''}
              <div class="r"><span>注文</span><span>${r.orders}</span></div>
              <div class="r"><span>点数(シューズのみ)</span><span>${r.units}(${r.shoe_units})</span></div>`
           : `<div class="r"><span>売上</span><span>なし</span></div>`)
@@ -1587,9 +1613,9 @@ section('b-model-chart', function(D, K, M){
     bindTip(hit, `<b>${esc(r.name)}</b> · ${esc(r.brand)}<hr>
       <div class="r"><span>売上</span><b>${rm2(r.rev)}</b></div>
       <div class="r"><span>構成比</span><span>${pct(r.rev, tot)}</span></div>
-      <div class="r"><span>　店舗</span><span>${rm2(r.off)}</span></div>
-      <div class="r"><span>　オンライン</span><span>${rm2(r.on)}</span></div>
-      ${r.wh>0?`<div class="r"><span>　卸売</span><span>${rm2(r.wh)}</span></div>`:''}
+      <div class="r"><span>${SW('--s1')}店舗</span><span>${rm2(r.off)}</span></div>
+      <div class="r"><span>${SW('--s-online')}オンライン</span><span>${rm2(r.on)}</span></div>
+      ${r.wh>0?`<div class="r"><span>${SW('--s5')}卸売</span><span>${rm2(r.wh)}</span></div>`:''}
       <div class="r"><span>数量</span><span>${r.units} ${UNIT}</span></div>
       <div class="r"><span>　店舗 / ｵﾝﾗｲﾝ${r.wh_units?' / 卸':''}</span><span>${r.off_units} / ${r.on_units}${r.wh_units?' / '+r.wh_units:''} ${UNIT}</span></div>
       <div class="r"><span>平均単価</span><span>${rm2(r.avg)}</span></div>`);
@@ -2045,73 +2071,97 @@ document.querySelectorAll('.togslot').forEach(slot=>{
       : '';
     const cat = c => e.models.filter(m => m.cat === c);
     return `
-    <h3 style="margin:${k ? '2.4rem' : '0'} 0 .2rem">${esc(e.label)}</h3>
-    <p class="note" style="margin:0 0 1rem">${esc(e.place)} ・
-       ${TR('会期')} ${md(e.start)}〜${md(e.end)}(${e.days.length}日間)${
-         e.note ? '<br>' + esc(e.note) : ''}</p>
+    <section class="evcard">
+      <button class="evhead" type="button" aria-expanded="false">
+        <span class="tw3">▶</span>
+        <span>${esc(e.label)}</span>
+        <span class="evsub">${esc(e.place)} ・ ${md(e.start)}〜${md(e.end)}(${e.days.length}日間)</span>
+        <span class="evamt">${rm2(e.rev)} ・ ${e.orders}${TR('件')}</span>
+      </button>
+      <div class="evbody" hidden>
+        ${e.note ? `<p class="note" style="margin:0 0 1rem">${esc(e.note)}</p>` : ''}
 
-    <div class="hero" style="margin-bottom:1.2rem">
-      <div class="hero-main">
-        <span class="l">${esc(e.label)}${TR('の売上')}</span>
-        <span class="v"><small>RM</small>${n1(e.rev)}</span>
+        <div class="hero" style="margin-bottom:1.2rem">
+          <div class="hero-main">
+            <span class="l">${esc(e.label)}${TR('の売上')}</span>
+            <span class="v"><small>RM</small>${n1(e.rev)}</span>
+          </div>
+          <div class="hero-stats">
+            ${[[TR('伝票'), e.orders + TR('件'), rm2(e.aov) + ' / ' + TR('件')],
+               [TR('点数'), e.units + TR('点'), e.upo + TR('点/伝票')],
+               [TR('シューズ'), e.shoe_units + TR('足'), pct(e.shoe_units, e.units)],
+               [TR('ソックス'), e.sock_units + TR('足'), pct(e.sock_units, e.units)]]
+              .map(([l, v, sm]) => `<div class="st"><span class="l">${l}</span>
+                 <span class="v">${v}</span><span class="s">${sm}</span></div>`).join('')}
+          </div>
+        </div>
+
+        <div class="tablebox"><table>
+          <thead><tr><th>${TR('日付')}</th><th class="n">${TR('売上')}</th>
+            <th class="n">${TR('伝票')}</th><th class="n">${TR('点数')}</th>
+            <th class="n">${TR('シューズ')}</th><th class="n">${TR('ソックス')}</th></tr></thead>
+          <tbody>${e.days.map(d => `<tr><td class="num">${md(d.date)}(${d.dow})</td>
+            <td class="n">${rm2(d.rev)}</td><td class="n">${d.orders}</td>
+            <td class="n">${d.units}</td><td class="n">${d.shoe_units}</td>
+            <td class="n">${d.sock_units || '—'}</td></tr>`).join('')}</tbody>
+          <tfoot><tr><td>${TR('合計')}</td><td class="n">${rm2(e.rev)}</td>
+            <td class="n">${e.orders}</td><td class="n">${e.units}</td>
+            <td class="n">${e.shoe_units}</td><td class="n">${e.sock_units}</td></tr></tfoot>
+        </table></div>
+        ${cmp}
+
+        <button class="subhead" type="button" aria-expanded="false">
+          <span class="tw3">▶</span><span>${TR('モデル別')}</span>
+          <span class="subcount">${e.models.length}${TR('モデル')}</span></button>
+        <div hidden>
+          <div class="tablebox"><table>
+            <thead><tr><th>${TR('区分')}</th><th>${TR('モデル')}</th>
+              <th class="n">${TR('足数')}</th><th class="n">${TR('売上')}</th>
+              <th class="n">${TR('構成比')}</th></tr></thead>
+            <tbody>${['shoes', 'socks'].map(c => cat(c).map((m, i) => `<tr${i ? '' : ' class="newm"'}>
+              <td>${i ? '' : CAT[c]}</td><td><b>${esc(m.model)}</b></td>
+              <td class="n">${m.units}</td><td class="n">${rm2(m.rev)}</td>
+              <td class="n">${pct(m.rev, e.rev)}</td></tr>`).join('')).join('')}</tbody>
+          </table></div>
+          <p class="note" style="margin:.5rem 0 0">モデル別・カラー別の売上は明細行の定価合計です。
+             値引き後の総額(${rm2(e.rev)})とは一致しないので、構成比の目安として見てください。</p>
+        </div>
+
+        <button class="subhead" type="button" aria-expanded="false">
+          <span class="tw3">▶</span><span>${TR('カラー・サイズ別')}</span>
+          <span class="subcount">${e.variants.length} SKU</span></button>
+        <div hidden>
+          <div class="tablebox"><table>
+            <thead><tr><th>${TR('モデル')}</th><th>${TR('カラー')}</th><th>${TR('サイズ')}</th>
+              <th class="n">${TR('足数')}</th><th class="n">${TR('売上')}</th></tr></thead>
+            <tbody>${(() => {
+              let pm = '', pc = '';
+              return e.variants.map(v => {
+                const nm = v.model !== pm; if (nm) pc = '';
+                const nc = nm || v.color !== pc; pm = v.model; pc = v.color;
+                return `<tr${nm ? ' class="newm"' : ''}>
+                  <td>${nm ? '<b>' + esc(v.model) + '</b>' : ''}</td>
+                  <td>${nc ? esc(v.color) : ''}</td><td class="num">${esc(v.size)}</td>
+                  <td class="n">${v.units}</td><td class="n">${rm2(v.rev)}</td></tr>`;
+              }).join('');
+            })()}</tbody>
+            <tfoot><tr><td>${TR('合計')}</td><td></td><td></td>
+              <td class="n">${e.units}</td><td class="n">${rm2(e.rev)}</td></tr></tfoot>
+          </table></div>
+        </div>
       </div>
-      <div class="hero-stats">
-        ${[[TR('伝票'), e.orders + TR('件'), rm2(e.aov) + ' / ' + TR('件')],
-           [TR('点数'), e.units + TR('点'), e.upo + TR('点/伝票')],
-           [TR('シューズ'), e.shoe_units + TR('足'), pct(e.shoe_units, e.units)],
-           [TR('ソックス'), e.sock_units + TR('足'), pct(e.sock_units, e.units)]]
-          .map(([l, v, sm]) => `<div class="st"><span class="l">${l}</span>
-             <span class="v">${v}</span><span class="s">${sm}</span></div>`).join('')}
-      </div>
-    </div>
-
-    <div class="tablebox"><table>
-      <thead><tr><th>${TR('日付')}</th><th class="n">${TR('売上')}</th>
-        <th class="n">${TR('伝票')}</th><th class="n">${TR('点数')}</th>
-        <th class="n">${TR('シューズ')}</th><th class="n">${TR('ソックス')}</th></tr></thead>
-      <tbody>${e.days.map(d => `<tr><td class="num">${md(d.date)}(${d.dow})</td>
-        <td class="n">${rm2(d.rev)}</td><td class="n">${d.orders}</td>
-        <td class="n">${d.units}</td><td class="n">${d.shoe_units}</td>
-        <td class="n">${d.sock_units || '—'}</td></tr>`).join('')}</tbody>
-      <tfoot><tr><td>${TR('合計')}</td><td class="n">${rm2(e.rev)}</td>
-        <td class="n">${e.orders}</td><td class="n">${e.units}</td>
-        <td class="n">${e.shoe_units}</td><td class="n">${e.sock_units}</td></tr></tfoot>
-    </table></div>
-    ${cmp}
-
-    <h4 style="margin:1.6rem 0 .6rem;font-family:var(--font-heading)">${TR('モデル別')}</h4>
-    <div class="tablebox"><table>
-      <thead><tr><th>${TR('区分')}</th><th>${TR('モデル')}</th>
-        <th class="n">${TR('足数')}</th><th class="n">${TR('売上')}</th>
-        <th class="n">${TR('構成比')}</th></tr></thead>
-      <tbody>${['shoes', 'socks'].map(c => cat(c).map((m, i) => `<tr${i ? '' : ' class="newm"'}>
-        <td>${i ? '' : CAT[c]}</td><td><b>${esc(m.model)}</b></td>
-        <td class="n">${m.units}</td><td class="n">${rm2(m.rev)}</td>
-        <td class="n">${pct(m.rev, e.rev)}</td></tr>`).join('')).join('')}</tbody>
-    </table></div>
-
-    <p class="note" style="margin:.5rem 0 0">モデル別・カラー別の売上は明細行の定価合計です。
-       値引き後の総額(${rm2(e.rev)})とは一致しないので、構成比の目安として見てください。</p>
-
-    <h4 style="margin:1.6rem 0 .6rem;font-family:var(--font-heading)">${TR('カラー・サイズ別')}</h4>
-    <div class="tablebox"><table>
-      <thead><tr><th>${TR('モデル')}</th><th>${TR('カラー')}</th><th>${TR('サイズ')}</th>
-        <th class="n">${TR('足数')}</th><th class="n">${TR('売上')}</th></tr></thead>
-      <tbody>${(() => {
-        let pm = '', pc = '';
-        return e.variants.map(v => {
-          const nm = v.model !== pm; if (nm) pc = '';
-          const nc = nm || v.color !== pc; pm = v.model; pc = v.color;
-          return `<tr${nm ? ' class="newm"' : ''}>
-            <td>${nm ? '<b>' + esc(v.model) + '</b>' : ''}</td>
-            <td>${nc ? esc(v.color) : ''}</td><td class="num">${esc(v.size)}</td>
-            <td class="n">${v.units}</td><td class="n">${rm2(v.rev)}</td></tr>`;
-        }).join('');
-      })()}</tbody>
-      <tfoot><tr><td>${TR('合計')}</td><td></td><td></td>
-        <td class="n">${e.units}</td><td class="n">${rm2(e.rev)}</td></tr></tfoot>
-    </table></div>`;
+    </section>`;
   }).join('');
+
+  // 見出しの次の要素を開け閉めする。入れ子も同じ扱いで済む。
+  $('#ev-body').addEventListener('click', ev => {
+    const b = ev.target.closest('.evhead, .subhead');
+    if (!b) return;
+    const open = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    const body = b.nextElementSibling;
+    if (body) body.hidden = !open;
+  });
 })();
 
 /* ═══ 10b. 在庫 ══════════════════════════ */
