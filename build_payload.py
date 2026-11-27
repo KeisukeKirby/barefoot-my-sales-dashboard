@@ -361,14 +361,34 @@ for x in regions:
     x['en'] = _ren.get(x['name'], x['name'])
 _ri = {n: i for i, n in enumerate(REGION_ORDER + [NOREG])}
 regions.sort(key=lambda x: _ri.get(x['name'], 99))
-# 地域も月で切り替えられるようにする
-regions_by_month = {'all': regions}
-for _mid, _lab, _a, _b, _nt in MONTHS:
-    _g = grp([o for o in sales if _a <= o['date'] <= _b], region)
+# 地域も月で切り替えられるようにする。
+# さらに「卸売を除く」「イベントを除く」の4通りを作り置きしておく。
+# 1件で桁が違う卸売や、会場限りのイベントが混ざると、月ごとの地域シェアが
+# その月だけ跳ねて比べられなくなるため、画面側のチェックで切り替える。
+REGION_FILTERS = {
+    'all':    lambda o: True,
+    'nowh':   lambda o: not iswh(o),
+    'noev':   lambda o: not isev(o),
+    'nowhev': lambda o: not iswh(o) and not isev(o),
+}
+
+
+def _regions_of(gs):
+    _g = grp(gs, region)
     for _x in _g:
         _x['en'] = _ren.get(_x['name'], _x['name'])
     _g.sort(key=lambda x: _ri.get(x['name'], 99))
-    regions_by_month[_mid] = _g
+    return _g
+
+
+regions_sets = {}
+for _fk, _ff in REGION_FILTERS.items():
+    _src = [o for o in sales if _ff(o)]
+    _d = {'all': _regions_of(_src)}
+    for _mid, _lab, _a, _b, _nt in MONTHS:
+        _d[_mid] = _regions_of([o for o in _src if _a <= o['date'] <= _b])
+    regions_sets[_fk] = _d
+regions_by_month = regions_sets['all']      # 既存の参照はそのまま(全部入り)
 regions_meta = dict(built=REGION_BUILT, known=len([o for o in sales if o['order_id'] in REGION]),
                     total=len(sales),
                     known_rev=R2(sum(o['total'] for o in sales if o['order_id'] in REGION)))
@@ -703,7 +723,7 @@ P = dict(
              active_days=len([d for d in daily if d['off'] + d['on'] > 0])),
     daily=daily, weekly=weekly, monthly=monthly, closed_days=closed_days, channels=chan, channels_by_month=channels_by_month, models=models,
     models_by_month=models_by_month, sizes=sizes, colors=colors,
-    states=states, regions=regions, regions_by_month=regions_by_month, regions_meta=regions_meta, payments=paym, dow=dow, hours=hours,
+    states=states, regions=regions, regions_by_month=regions_by_month, regions_sets=regions_sets, regions_meta=regions_meta, payments=paym, dow=dow, hours=hours,
     basket=[dict(n=k, orders=v) for k, v in sorted(basket.items())],
     unpaid_rows=unpaid_rows, lost_rows=lost_rows, sales_rows=sales_rows, all_rows=all_rows,
 )

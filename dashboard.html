@@ -358,6 +358,13 @@ tr.mtot td{color:var(--text-primary)}
   color:var(--text-muted);text-align:right}
 #t-region-month td.n,#t-region-month th.n{min-width:5.2em}
 
+/* 月別構成比の除外チェック */
+.rmopt{display:flex;flex-wrap:wrap;gap:.3rem 1.3rem;margin:.1rem 0 1rem}
+.rmopt label{display:inline-flex;align-items:center;gap:.4rem;cursor:pointer;
+  font-family:var(--font-body);font-size:.84rem;color:var(--text-secondary)}
+.rmopt input{accent-color:var(--accent);width:15px;height:15px;cursor:pointer}
+.rmopt label:hover{color:var(--text-primary)}
+
 /* ── Callouts ─────────────────────────────────────────── */
 .callout{
   background:linear-gradient(135deg,rgba(22,22,29,.9),rgba(30,30,40,.9));
@@ -563,6 +570,10 @@ footer{border-top:1px solid var(--border-color);margin-top:1.5rem;padding:1.5rem
 
     <h3 style="margin:2.2rem 0 .3rem" data-i18n="月別の構成比">月別の構成比</h3>
     <p class="lede">各月の売上を 100% としたときの地域別シェアです。棒にカーソルを合わせると金額が出ます。</p>
+    <div class="rmopt">
+      <label><input type="checkbox" id="rm-nowh"><span data-i18n="卸売を除く">卸売を除く</span></label>
+      <label><input type="checkbox" id="rm-noev"><span data-i18n="イベントを除く">イベントを除く</span></label>
+    </div>
     <div id="c-region-month"></div>
     <div class="tablebox" style="margin-top:1.2rem"><table id="t-region-month"></table></div>
     <p class="note" id="region-note"></p>
@@ -900,6 +911,7 @@ const STR = {
   '店舗(POS)':['店舗(POS)','Store (POS)'], 'オンライン':['オンライン','Online'],
   '卸売':['卸売','Wholesale'], '点':['点','unit'], '卸単価':['卸単価','Wholesale / unit'],
   '卸売を除く':['卸売を除く','excl. wholesale'],
+  'イベントを除く':['イベントを除く','excl. events'],
   '月・火(店舗休業日)':['月・火(店舗休業日)','Mon/Tue (store closed)'],
   '月':['月','Month'], '週':['週','Week'], '期間':['期間','Period'],
   '売上':['売上','Sales'], '注文数':['注文数','Orders'], '注文':['注文','Orders'],
@@ -1972,10 +1984,31 @@ section('s-region', function(D, K, M){
       <td class="n">${rm2(tot/rows.reduce((a,r)=>a+r.orders,0))}</td></tr></tfoot>`;
 
   /* --- 月別の構成比 ------------------------------------------- */
+  // 卸売(1件で桁が違う)とイベント(会場限り)は、混ざると月のシェアがその月だけ
+  // 跳ねて比べられない。除外の組み合わせは payload 側に作り置きしてある。
+  const cbWh = $('#rm-nowh'), cbEv = $('#rm-noev');
+
+  function drawMonth(){
+  const SETS = D.regions_sets || {all: D.regions_by_month || {}};
+  // セクション上部の「卸売を除く」が入っていると、この節に届くデータ(DR)には
+  // すでに卸売が無い。二重に見えないよう、こちらは入り切りで固定しておく。
+  // 自分で入れたかどうかは要素に覚えさせる。セクション側を戻したときに
+  // 勝手にチェックが残らないようにするため(この関数は再描画で毎回走る)。
+  const secNoWh = !(D.kpi.wholesale && D.kpi.wholesale.rev > 0);
+  cbWh.checked = secNoWh || cbWh.dataset.want === '1';
+  cbWh.disabled = secNoWh;
+  cbWh.closest('label').title = secNoWh
+    ? 'このセクションの「卸売を除く」が入っているため、常に除外されています'
+    : '';
+  const key = (cbWh.checked ? (cbEv.checked ? 'nowhev' : 'nowh')
+                            : (cbEv.checked ? 'noev' : 'all'));
+  const RB = SETS[key] || SETS.all || {};
+  const rowsF = RB.all || rows;                  // 選んだ条件での全期間
+  const totF = rowsF.reduce((a, r) => a + r.rev, 0);
   // 地域は全期間の売上が大きい順。月ごとに並びが変わると比べられないため。
-  const RORD = [...rows].sort((a, b) => b.rev - a.rev).map(r => r.name);
+  const RORD = [...rowsF].sort((a, b) => b.rev - a.rev).map(r => r.name);
   const MS = D.monthly.map(m => {
-    const src = (D.regions_by_month && D.regions_by_month[m.id]) || [];
+    const src = RB[m.id] || [];
     const by = Object.fromEntries(src.map(r => [r.name, r]));
     return {id: m.id, label: tl(m.label), ongoing: m.ongoing, by,
             tot: src.reduce((a, r) => a + r.rev, 0)};
@@ -2014,18 +2047,22 @@ section('s-region', function(D, K, M){
      ${MS.map(m => `<th class="n">${esc(m.label)}${m.ongoing ? '*' : ''}</th>`).join('')}
      <th class="n">${TR('全期間')}</th></tr></thead>
     <tbody>${RORD.map(name => {
-      const r0 = rows.find(x => x.name === name);
+      const r0 = rowsF.find(x => x.name === name) || {name, rev: 0};
       return `<tr>
         <td><span class="sw" style="background:${col({name})};margin-right:8px"></span>${esc(nm(r0))}</td>
         ${MS.map(m => {
           const r = m.by[name];
           return `<td class="n">${r && r.rev ? pct(r.rev, m.tot) : '—'}</td>`;
         }).join('')}
-        <td class="n"><b>${pct(r0.rev, tot)}</b></td></tr>`;
+        <td class="n"><b>${pct(r0.rev, totF)}</b></td></tr>`;
     }).join('')}</tbody>
     <tfoot><tr><td>${TR('売上')}</td>
       ${MS.map(m => `<td class="n">${n0(m.tot)}</td>`).join('')}
-      <td class="n">${n0(tot)}</td></tr></tfoot>`;
+      <td class="n">${n0(totF)}</td></tr></tfoot>`;
+  }
+  cbWh.onchange = () => { cbWh.dataset.want = cbWh.checked ? '1' : '0'; drawMonth(); };
+  cbEv.onchange = drawMonth;
+  drawMonth();
 
   const cov = meta.total ? (meta.known / meta.total * 100) : 0;
   $('#region-lede').textContent = LANG === 'en'
