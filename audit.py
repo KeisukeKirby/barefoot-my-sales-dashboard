@@ -65,8 +65,15 @@ chk('地域別 注文数', sum(r['orders'] for r in P['regions']), ORD)
 chk('州別 売上合計', round(sum(s['rev'] for s in P['states']), 2), NET)
 chk('州別 注文数', sum(s['orders'] for s in P['states']), ORD)
 chk('バスケット 注文数', sum(b['orders'] for b in P['basket']), ORD)
-chk('店舗の時間帯別 注文数', sum(h['n'] for h in P['hours']), P['kpi']['offline']['orders'])
-chk('店舗の時間帯別 売上', round(sum(h['rev'] for h in P['hours']), 2), P['kpi']['offline']['rev'])
+# 曜日と時間帯はイベント(会場)を抜いた JB 店だけ。期待値も同じ引き方で作る
+EVREV = round(sum(e['rev'] for e in P.get('events') or []), 2)
+EVORD = sum(e['orders'] for e in P.get('events') or [])
+chk('店舗の時間帯別 注文数', sum(h['n'] for h in P['hours']),
+    P['kpi']['offline']['orders'] - EVORD)
+chk('店舗の時間帯別 売上', round(sum(h['rev'] for h in P['hours']), 2),
+    round(P['kpi']['offline']['rev'] - EVREV, 2))
+chk('曜日別 店舗売上', round(sum(d['off'] for d in P['dow']), 2),
+    round(P['kpi']['offline']['rev'] - EVREV, 2))
 
 print('\n[商品]')
 mu = sum(m['units'] for m in P['models'])

@@ -441,7 +441,10 @@ for o in sales:
         dow[i]['retail_rev'] = R2(dow[i]['retail_rev'] + o['total'])
         dow[i]['retail_orders'] += 1
         dow[i]['retail_units'] += o['units']
-    if isoff(o):                                  # 店舗セクションは店頭の売れ方だけを見る
+    # 曜日・時間帯は JB 店の売れ方を見るためのもの。会場の伝票が混ざると
+    # 会期の曜日だけ跳ね上がって店の傾向が読めなくなるので、イベントは外す
+    # (2026-11-27 Keisuke)。
+    if isoff(o) and not isev(o):
         dow[i]['off'] = R2(dow[i]['off'] + o['total'])
         dow[i]['off_orders'] += 1
         dow[i]['off_units'] += o['units']
@@ -449,7 +452,7 @@ for o in sales:
 hours = [dict(h=h, n=0, rev=0.0) for h in range(9, 22)]
 hi = {h['h']: h for h in hours}
 for o in sales:
-    if not isoff(o):
+    if not isoff(o) or isev(o):      # 曜日と同じく、会場の伝票は入れない
         continue
     hh = int(o['dt'][11:13])
     if hh in hi:
