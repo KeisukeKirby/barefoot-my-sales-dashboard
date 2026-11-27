@@ -2186,10 +2186,14 @@ document.querySelectorAll('.togslot').forEach(slot=>{
   };
   const jbOf = r => Math.max(0, r.sellable - keepOf(r));
 
+  // 在庫の「いつ時点か」は、土台のエクスポート日ではなく販売実績の最終日。
+  // 販売は毎回差し引いているので、そこまでは最新になっている。
   $('#stock-lede').innerHTML =
-    `SiteGiant の在庫履歴から起こした<b>${esc(M.asof)} 時点</b>の在庫`
-    + (M.deducted ? `から、それ以降の販売 <b>${n0(M.deducted)}足</b> を引いた数` : '')
-    + `を、<b>JB</b> と <b>KL</b>(ポップアップへ持ち出した ${n0(M.kl_total || 0)}足)に分けています。`
+    `<b>${esc(M.sales_until)} 時点</b>の在庫です。`
+    + `SiteGiant の在庫履歴(${esc(M.asof_ts || M.asof)})を土台に、`
+    + (M.deducted ? `それ以降の販売 <b>${n0(M.deducted)}足</b> を差し引いています。`
+                  : `それ以降の販売はありません。`)
+    + ` <b>JB</b> と <b>KL</b>(ポップアップへ持ち出した ${n0(M.kl_total || 0)}足)に分けており、`
     + `「残す」に KL へ置いていく数を入れると、その差が JB に戻ります。`
     + `月平均は累計販売を開業からの ${M.months} か月で割った数字です。`;
 
@@ -2522,12 +2526,15 @@ document.querySelectorAll('.togslot').forEach(slot=>{
   say();
   if (FIXED) $('#k-xls').hidden = false;
 
-  $('#stock-note').textContent =
-    `在庫の出所: ${M.src.join(' + ')}。`
-    + (M.kl_src ? ` KL の持ち出しは ${M.kl_src} から読んでいます。` : '')
+  $('#stock-note').innerHTML =
+    `<b style="color:var(--warn)">入荷・返品の戻し・棚卸の調整は入っていません。</b>`
+    + `反映されるのは販売による減少だけなので、${esc(M.asof_ts || M.asof)} 以降に入荷があれば`
+    + `その分だけ実際より少なく出ます。合わせるには在庫をエクスポートし直してください。<br>`
+    + `在庫の出所: ${esc(M.src.join(' + '))}。`
+    + (M.kl_src ? ` KL の持ち出しは ${esc(M.kl_src)} から読んでいます。` : '')
     + ` 「残す」はこの端末のブラウザに保存されます(他の端末とは共有されません)。`
     + (M.unmatched_sku && M.unmatched_sku.length
-       ? ` 販売実績にあるが在庫表に無い組み合わせ: ` + M.unmatched_sku.join(' / ')
+       ? ` 販売実績にあるが在庫表に無い組み合わせ: ` + esc(M.unmatched_sku.join(' / '))
        : '');
 })();
 
