@@ -344,6 +344,20 @@ tr.mtot td{color:var(--text-primary)}
 .subcount{margin-left:auto;font-family:var(--font-body);font-weight:400;
   font-size:.78rem;color:var(--text-muted)}
 
+/* 地域の月別構成比。各月を 100% とした積み上げの横棒。
+   SVG にせず CSS の幅で描くので、画面幅に自分で追従する。 */
+.rmrow{display:grid;grid-template-columns:5.6em 1fr 7.2em;gap:.7rem;align-items:center;
+  margin-bottom:.5rem}
+.rmlab{font-family:var(--font-heading);font-size:.82rem;color:var(--text-secondary);
+  white-space:nowrap}
+.rmbar{display:flex;height:22px;border-radius:5px;overflow:hidden;
+  background:rgba(255,255,255,.05)}
+.rmbar i{display:block;min-width:2px;transition:filter .15s}
+.rmbar i:hover{filter:brightness(1.25)}
+.rmamt{font-family:var(--font-heading);font-size:.8rem;font-variant-numeric:tabular-nums;
+  color:var(--text-muted);text-align:right}
+#t-region-month td.n,#t-region-month th.n{min-width:5.2em}
+
 /* ── Callouts ─────────────────────────────────────────── */
 .callout{
   background:linear-gradient(135deg,rgba(22,22,29,.9),rgba(30,30,40,.9));
@@ -546,6 +560,11 @@ footer{border-top:1px solid var(--border-color);margin-top:1.5rem;padding:1.5rem
       <div id="c-region"></div>
     </figure>
     <div class="tablebox"><table id="t-region"></table></div>
+
+    <h3 style="margin:2.2rem 0 .3rem" data-i18n="月別の構成比">月別の構成比</h3>
+    <p class="lede">各月の売上を 100% としたときの地域別シェアです。棒にカーソルを合わせると金額が出ます。</p>
+    <div id="c-region-month"></div>
+    <div class="tablebox" style="margin-top:1.2rem"><table id="t-region-month"></table></div>
     <p class="note" id="region-note"></p>
   </section>
 
@@ -1951,6 +1970,62 @@ section('s-region', function(D, K, M){
       <td class="n">${rows.reduce((a,r)=>a+r.orders,0)}</td>
       <td class="n">${rows.reduce((a,r)=>a+r.units,0)}</td>
       <td class="n">${rm2(tot/rows.reduce((a,r)=>a+r.orders,0))}</td></tr></tfoot>`;
+
+  /* --- 月別の構成比 ------------------------------------------- */
+  // 地域は全期間の売上が大きい順。月ごとに並びが変わると比べられないため。
+  const RORD = [...rows].sort((a, b) => b.rev - a.rev).map(r => r.name);
+  const MS = D.monthly.map(m => {
+    const src = (D.regions_by_month && D.regions_by_month[m.id]) || [];
+    const by = Object.fromEntries(src.map(r => [r.name, r]));
+    return {id: m.id, label: tl(m.label), ongoing: m.ongoing, by,
+            tot: src.reduce((a, r) => a + r.rev, 0)};
+  }).filter(m => m.tot > 0);
+
+  $('#c-region-month').innerHTML = MS.map(m => `
+    <div class="rmrow">
+      <span class="rmlab">${esc(m.label)}${m.ongoing ? '*' : ''}</span>
+      <span class="rmbar" data-m="${esc(m.id)}">${RORD.map(name => {
+        const r = m.by[name];
+        if (!r || !r.rev) return '';
+        return `<i data-r="${esc(name)}" style="width:${(r.rev / m.tot * 100).toFixed(2)}%;`
+             + `background:${col({name})}"></i>`;
+      }).join('')}</span>
+      <span class="rmamt">${rm(m.tot)}</span>
+    </div>`).join('')
+    + (MS.some(m => m.ongoing) ? `<p class="note" style="margin:.3rem 0 0">* は進行中の月です。</p>` : '');
+
+  // 棒のひとつひとつにツールチップを付ける
+  MS.forEach(m => {
+    const bar = $(`#c-region-month .rmbar[data-m="${m.id}"]`);
+    if (!bar) return;
+    [...bar.children].forEach(seg => {
+      const r = m.by[seg.dataset.r];
+      bindTip(seg, `<b>${esc(nm(r))}</b> · ${esc(m.label)}<hr>
+        <div class="r"><span>${TR('売上')}</span><b>${rm2(r.rev)}</b></div>
+        <div class="r"><span>${TR('構成比')}</span><span>${pct(r.rev, m.tot)}</span></div>
+        <div class="r"><span>${TR('注文')}</span><span>${r.orders}</span></div>
+        <div class="r"><span>${TR('足数')}</span><span>${r.units}</span></div>`);
+    });
+  });
+
+  // 地域 × 月の％表。全期間の列も右端に置いて、月ごとの振れを見比べられるようにする
+  $('#t-region-month').innerHTML =
+   `<thead><tr><th>${TR('地域')}</th>
+     ${MS.map(m => `<th class="n">${esc(m.label)}${m.ongoing ? '*' : ''}</th>`).join('')}
+     <th class="n">${TR('全期間')}</th></tr></thead>
+    <tbody>${RORD.map(name => {
+      const r0 = rows.find(x => x.name === name);
+      return `<tr>
+        <td><span class="sw" style="background:${col({name})};margin-right:8px"></span>${esc(nm(r0))}</td>
+        ${MS.map(m => {
+          const r = m.by[name];
+          return `<td class="n">${r && r.rev ? pct(r.rev, m.tot) : '—'}</td>`;
+        }).join('')}
+        <td class="n"><b>${pct(r0.rev, tot)}</b></td></tr>`;
+    }).join('')}</tbody>
+    <tfoot><tr><td>${TR('売上')}</td>
+      ${MS.map(m => `<td class="n">${n0(m.tot)}</td>`).join('')}
+      <td class="n">${n0(tot)}</td></tr></tfoot>`;
 
   const cov = meta.total ? (meta.known / meta.total * 100) : 0;
   $('#region-lede').textContent = LANG === 'en'
