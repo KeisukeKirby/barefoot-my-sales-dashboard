@@ -306,18 +306,11 @@ tr.mtot{background:rgba(255,255,255,.06);font-weight:600}
 tr.mtot td{border-top:2px solid rgba(255,107,43,.35)}
 td.mdl{color:var(--text-muted);font-size:.8rem}
 tr.mtot td{color:var(--text-primary)}
-/* 在庫タブ先頭のブランド別合計。モデルの絞り込みとは無関係に全 SKU を数える。 */
-.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));
-  gap:.9rem;margin:0 0 1.5rem}
-.scard{padding:1rem 1.1rem;border:1px solid var(--border-color);
-  border-radius:var(--radius);background:var(--bg-card)}
-.scard .lab{display:block;font-family:var(--font-heading);font-size:.76rem;
-  font-weight:600;letter-spacing:.03em;color:var(--text-secondary);margin-bottom:.4rem}
-.scard .big{font-family:var(--font-heading);font-size:1.55rem;font-weight:700;
-  line-height:1.05;font-variant-numeric:tabular-nums;color:var(--text-primary)}
-.scard .big .u{font-size:.8rem;font-weight:500;color:var(--text-muted);margin-left:.18rem}
-.scard .sub{margin-top:.4rem;font-size:.75rem;color:var(--text-muted);
-  font-variant-numeric:tabular-nums}
+/* ブランド計。そのブランドの最後のモデルの下に1行だけ置く。 */
+tr.btot{background:rgba(255,107,43,.14);font-weight:700}
+tr.btot td{color:var(--text-primary);border-top:2px solid rgba(255,107,43,.55);
+  border-bottom:2px solid rgba(255,107,43,.55)}
+tr.btot td:first-child{letter-spacing:.01em}
 .keepin{width:4.2em;padding:.25rem .35rem;text-align:right;
   font-family:var(--font-heading);font-size:.85rem;font-variant-numeric:tabular-nums;
   color:var(--text-primary);background:rgba(255,255,255,.06);
@@ -752,7 +745,6 @@ footer{border-top:1px solid var(--border-color);margin-top:1.5rem;padding:1.5rem
     <p class="eyebrow" data-i18n="Stock">Stock</p>
     <h2 data-i18n="在庫">在庫</h2>
     <p class="lede" id="stock-lede"></p>
-    <div class="sgrid" id="stock-tot"></div>
     <div class="filterrow">
       <label for="f-stock-model" data-i18n="モデル">モデル</label>
       <select id="f-stock-model"></select>
@@ -965,6 +957,7 @@ const STR = {
   'BFJ ソックス':['BFJ ソックス','BFJ socks'],
   'Oleno ソックス':['Oleno ソックス','Oleno socks'],
   'その他':['その他','Other'],
+  'ブランド計':['ブランド計','Brand total'],
 };
 const TR = k => (STR[k] ? STR[k][LANG === 'en' ? 1 : 0] : k);
 // 期間ラベルは集計側が日本語で持っているので、表示時に置き換える
@@ -2336,13 +2329,28 @@ document.querySelectorAll('.togslot').forEach(slot=>{
   };
   const scmp = (a, b) => { const x = skey(a), y = skey(b); return x[0] - y[0] || x[1] - y[1]; };
 
-  // モデルの並びは在庫の多い順。足袋(tabiRela / Hitoe+)だけは一番下に置く。
-  const LAST = ['tabiRela', 'Hitoe+'];
-  const mstock = {};
-  I.forEach(r => { mstock[r.model] = (mstock[r.model] || 0) + r.sellable; });
+  /* ブランドの区分。一覧はこの順にまとめ、各ブランドの最後のモデルの下に
+     「ブランド計」の行を1本入れる。上から順に当てはめ、どれにも入らない
+     SKU は黙って落とさず「その他」に出す。 */
+  const GRP = [
+    ['vff',   'Vibram FiveFingers',   r => r.brand === 'Vibram FiveFingers'],
+    ['tabi',  '足袋(tabiRela・Hitoe+)', r => r.brand === 'Marugo Tabi'],
+    ['bfj',   'BFJ ソックス',          r => r.cat === 'socks' && /^BFJ/i.test(r.sku)],
+    ['oleno', 'Oleno ソックス',        r => r.cat === 'socks'],
+  ];
+  const bof = r => (GRP.find(g => g[2](r)) || ['etc'])[0];
+  const blabel = k => (GRP.find(g => g[0] === k) || [, 'その他'])[1];
+  const bi = k => { const i = GRP.findIndex(g => g[0] === k); return i < 0 ? GRP.length : i; };
+
+  // モデルの並びはブランドごとにまとめ、その中は在庫の多い順。
+  // 足袋(tabiRela / Hitoe+)は VFF の下に来る(GRP の並びどおり)。
+  const mstock = {}, mbrand = {};
+  I.forEach(r => {
+    mstock[r.model] = (mstock[r.model] || 0) + r.sellable;
+    mbrand[r.model] = bof(r);
+  });
   const models = Object.keys(mstock).sort((a, b) =>
-    (LAST.indexOf(a) + 1 ? LAST.indexOf(a) + 1 : 0) - (LAST.indexOf(b) + 1 ? LAST.indexOf(b) + 1 : 0)
-    || mstock[b] - mstock[a] || a.localeCompare(b));
+    bi(mbrand[a]) - bi(mbrand[b]) || mstock[b] - mstock[a] || a.localeCompare(b));
   const mi = Object.fromEntries(models.map((m, k) => [m, k]));
 
   const sel = $('#f-stock-model');
@@ -2371,8 +2379,18 @@ document.querySelectorAll('.togslot').forEach(slot=>{
     const el = $(elId);
     // モデルごとに小計行を先に置き、その下に SKU を1行ずつ並べる
     const body = [];
-    let pm = '', pc = '';
+    let pm = '', pc = '', pb = '';
+    // ブランド計は「すべて」のときだけ。モデルを1つに絞っているときは
+    // モデル計・ブランド計・合計が同じ数字で3行並ぶので出さない。
+    const btot = k => sel.value === 'all'
+      ? `<tr class="btot" data-btot="${esc(k)}">
+          <td><b>${esc(TR(blabel(k)))}</b></td><td>${TR('ブランド計')}</td><td></td>
+          <td class="n jb"></td><td class="n kl"></td><td class="n keep"></td>
+          <td class="n sold"></td><td class="n pm"></td></tr>` : '';
     list.forEach(r => {
+      const b = bof(r);
+      if (pb && b !== pb) body.push(btot(pb));   // ブランドが変わる直前に1本
+      pb = b;
       if (r.model !== pm){
         body.push(`<tr class="mtot newm" data-mtot="${esc(r.model)}">
           <td><b>${esc(r.model)}</b></td><td>${TR('モデル計')}</td><td></td>
@@ -2393,6 +2411,7 @@ document.querySelectorAll('.togslot').forEach(slot=>{
         <td class="n">${r.sold_all || '—'}</td>
         <td class="n">${r.per_month ? r.per_month.toFixed(2) : '—'}</td></tr>`);
     });
+    if (pb) body.push(btot(pb));                 // 最後のブランドの分
     el.innerHTML =
      `<thead><tr><th>${TR('モデル')}</th><th>${TR('カラー')}</th><th>${TR('サイズ')}</th>
        <th class="n">JB</th><th class="n">KL</th><th class="n">${TR('残す')}</th>
@@ -2405,41 +2424,12 @@ document.querySelectorAll('.togslot').forEach(slot=>{
         <td class="n">${(sum(list, 'sold_all') / M.months).toFixed(2)}</td></tr></tfoot>`;
   }
 
-  /* ブランド別の合計在庫。上のモデル絞り込みとは無関係に、常に全 SKU を数える。
-     「残す」を触ると JB / KL の内訳も動くので recalc() から呼ぶ。 */
-  const GRP = [
-    ['Vibram FiveFingers', r => r.brand === 'Vibram FiveFingers'],
-    ['足袋(tabiRela・Hitoe+)', r => r.brand === 'Marugo Tabi'],
-    ['BFJ ソックス', r => r.cat === 'socks' && /^BFJ/i.test(r.sku)],
-    ['Oleno ソックス', r => r.cat === 'socks'],   // 残りのソックス
-  ];
-  function totals(){
-    const seen = new Set();
-    const cards = GRP.map(([lab, f]) => {
-      const list = I.filter(r => !seen.has(r.sku) && f(r));
-      list.forEach(r => seen.add(r.sku));
-      return [lab, list];
-    }).filter(([, l]) => l.length);
-    // 分類から漏れた SKU は黙って落とさず「その他」に出す
-    const rest = I.filter(r => !seen.has(r.sku));
-    if (rest.length) cards.push(['その他', rest]);
-    $('#stock-tot').innerHTML = cards.map(([lab, l]) => {
-      const kl = l.reduce((a, r) => a + keepOf(r), 0);
-      const jb = l.reduce((a, r) => a + jbOf(r), 0);
-      return `<div class="scard">
-        <span class="lab">${esc(TR(lab))}</span>
-        <div class="big">${n0(jb + kl)}<span class="u">${UNIT}</span></div>
-        <div class="sub">JB ${n0(jb)}${kl ? ` / KL ${n0(kl)}` : ''} · ${l.length} SKU</div>
-      </div>`;
-    }).join('');
-  }
-
   // 入力を変えたら、その行の JB・モデル小計・合計を引き直す。
   function recalc(){
     ['#t-stock-shoes', '#t-stock-socks'].forEach(id => {
       const el = $(id);
       if (!el || !el.tHead) return;
-      const agg = {};
+      const agg = {}, bagg = {};
       let tj = 0, tk = 0;
       el.querySelectorAll('tbody tr[data-sku]').forEach(tr => {
         const r = BY[tr.dataset.sku];
@@ -2450,12 +2440,16 @@ document.querySelectorAll('.togslot').forEach(slot=>{
         const inp = tr.querySelector('input.keepin');
         if (inp) inp.classList.toggle('chg', k !== (r.kl || 0));
         const a = agg[r.model] || (agg[r.model] = {jb:0, kl:0, keep:0, sold:0, pm:0});
-        a.jb += j; a.kl += r.kl || 0; a.keep += k;
-        a.sold += r.sold_all || 0; a.pm += r.per_month || 0;
+        const bk = bof(r);
+        const ba = bagg[bk] || (bagg[bk] = {jb:0, kl:0, keep:0, sold:0, pm:0});
+        [a, ba].forEach(x => {
+          x.jb += j; x.kl += r.kl || 0; x.keep += k;
+          x.sold += r.sold_all || 0; x.pm += r.per_month || 0;
+        });
         tj += j; tk += k;
       });
-      el.querySelectorAll('tbody tr[data-mtot]').forEach(tr => {
-        const a = agg[tr.dataset.mtot];
+      el.querySelectorAll('tbody tr[data-btot], tbody tr[data-mtot]').forEach(tr => {
+        const a = tr.dataset.btot ? bagg[tr.dataset.btot] : agg[tr.dataset.mtot];
         if (!a) return;
         tr.querySelector('td.jb').textContent = n0(a.jb);
         tr.querySelector('td.kl').textContent = a.kl ? n0(a.kl) : '—';
@@ -2476,7 +2470,6 @@ document.querySelectorAll('.togslot').forEach(slot=>{
       $(cn).textContent = `${f.length} SKU · JB ${n0(f.reduce((x, r) => x + jbOf(r), 0))}足`
         + ` / KL ${n0(f.reduce((x, r) => x + keepOf(r), 0))}足`;
     });
-    totals();
   }
 
   // シューズとソックスは桁が違うので表も合計も別々にする。
