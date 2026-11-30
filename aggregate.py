@@ -247,7 +247,9 @@ CH = {'Barefoot Malaysia POS': 'POS(実店舗)', 'Barefoot Malaysia - Shopee': '
 # 卸売はシステム上の区分が無く POS でも marketplace でもないため、注文IDで指定する。
 # 1件で通常の15倍以上の金額が動くので、混ぜると客単価も点数も歪む。
 # 136 / 161 はいずれも Hock Soon Ng(Yellowstone Sdn Bhd)宛、2026-09-02。
-WHOLESALE = {'136', '161', '205', '222'}   # 205・222 は Yellowstone Sdn Bhd
+# 337 も Yellowstone Sdn Bhd。205・222 と同じ RHB 送金で、単価も卸値そのもの
+# (Breezandal 507 / V-Soul 422.5 / V-Run 520)なので卸売として扱う。
+WHOLESALE = {'136', '161', '205', '222', '337'}   # 205・222・337 は Yellowstone Sdn Bhd
 
 
 def channel_of(d):
@@ -304,6 +306,8 @@ VOID = {
     # 届けたのは IV/DL W39 だが、サイズ・カラー別には 253 の BK M41 が残る。
     '258': u'Lazada の Groundsplay LS IV/DL W39 RM777.30。order 253(10/28 の BK M41)の'
            u'交換伝票(2026-11-09 オーナー確認)',
+    '341': u'11/29 の RM47,888(119点)。在庫調整のために立てた伝票で販売ではない'
+           u'(2026-11-30 オーナー確認)',
 }
 unknown_status = set()
 
