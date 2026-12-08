@@ -1,7 +1,7 @@
 {
  "meta": {
   "source": "Sales record for Malaysia.xlsx (Google Drive)",
-  "built": "2026-11-30",
+  "built": "2026-12-08",
   "note": "シートの From 欄(来店客の自己申告)。国籍ではない",
   "order": [
    "シンガポール",
@@ -375,6 +375,167 @@
    "grp": "不明",
    "en": "Unknown",
    "src": "Nov2026#65"
+  },
+  "329": {
+   "grp": "不明",
+   "en": "Unknown",
+   "src": "Nov2026#66"
+  },
+  "330": {
+   "grp": "シンガポール",
+   "en": "Singapore",
+   "src": "Nov2026#67",
+   "raw": "SG"
+  },
+  "331": {
+   "grp": "シンガポール",
+   "en": "Singapore",
+   "src": "Nov2026#68",
+   "raw": "SG"
+  },
+  "332": {
+   "grp": "シンガポール",
+   "en": "Singapore",
+   "src": "Nov2026#69",
+   "raw": "SG"
+  },
+  "333": {
+   "grp": "セランゴール",
+   "en": "Selangor",
+   "src": "Nov2026#70",
+   "raw": "Selangor"
+  },
+  "334": {
+   "grp": "シンガポール",
+   "en": "Singapore",
+   "src": "Nov2026#71",
+   "raw": "SG"
+  },
+  "335": {
+   "grp": "シンガポール",
+   "en": "Singapore",
+   "src": "Nov2026#72",
+   "raw": "SG"
+  },
+  "336": {
+   "grp": "クアラルンプール",
+   "en": "Kuala Lumpur",
+   "src": "Nov2026#73",
+   "raw": "KL"
+  },
+  "337": {
+   "grp": "クアラルンプール",
+   "en": "Kuala Lumpur",
+   "src": "Nov2026#74",
+   "raw": "KL"
+  },
+  "338": {
+   "grp": "ジョホール(地元)",
+   "en": "Johor (local)",
+   "src": "Nov2026#75",
+   "raw": "Johor"
+  },
+  "339": {
+   "grp": "シンガポール",
+   "en": "Singapore",
+   "src": "Nov2026#76",
+   "raw": "SG"
+  },
+  "340": {
+   "grp": "クアラルンプール",
+   "en": "Kuala Lumpur",
+   "src": "Nov2026#77",
+   "raw": "KL"
+  },
+  "342": {
+   "grp": "その他マレーシア",
+   "en": "Other Malaysia",
+   "src": "Nov2026#79",
+   "raw": "Sabah"
+  },
+  "343": {
+   "grp": "クアラルンプール",
+   "en": "Kuala Lumpur",
+   "src": "Dec2026#1",
+   "raw": "KL"
+  },
+  "344": {
+   "grp": "シンガポール",
+   "en": "Singapore",
+   "src": "Dec2026#2",
+   "raw": "SG"
+  },
+  "345": {
+   "grp": "ジョホール(地元)",
+   "en": "Johor (local)",
+   "src": "Dec2026#3",
+   "raw": "Johor"
+  },
+  "346": {
+   "grp": "クアラルンプール",
+   "en": "Kuala Lumpur",
+   "src": "Dec2026#4",
+   "raw": "KL"
+  },
+  "347": {
+   "grp": "セランゴール",
+   "en": "Selangor",
+   "src": "Dec2026#5",
+   "raw": "Selangor"
+  },
+  "348": {
+   "grp": "クアラルンプール",
+   "en": "Kuala Lumpur",
+   "src": "Dec2026#6",
+   "raw": "KL"
+  },
+  "349": {
+   "grp": "シンガポール",
+   "en": "Singapore",
+   "src": "Dec2026#7",
+   "raw": "SG"
+  },
+  "352": {
+   "grp": "ジョホール(地元)",
+   "en": "Johor (local)",
+   "src": "Dec2026#10",
+   "raw": "JB"
+  },
+  "353": {
+   "grp": "セランゴール",
+   "en": "Selangor",
+   "src": "Dec2026#11",
+   "raw": "Selangor"
+  },
+  "354": {
+   "grp": "セランゴール",
+   "en": "Selangor",
+   "src": "Dec2026#12",
+   "raw": "Selangor"
+  },
+  "356": {
+   "grp": "クアラルンプール",
+   "en": "Kuala Lumpur",
+   "src": "Dec2026#14",
+   "raw": "KL"
+  },
+  "357": {
+   "grp": "シンガポール",
+   "en": "Singapore",
+   "src": "Dec2026#15",
+   "raw": "SG"
+  },
+  "358": {
+   "grp": "クアラルンプール",
+   "en": "Kuala Lumpur",
+   "src": "Dec2026#16",
+   "raw": "KL"
+  },
+  "359": {
+   "grp": "クアラルンプール",
+   "en": "Kuala Lumpur",
+   "src": "Dec2026#17",
+   "raw": "KL"
   },
   "88": {
    "grp": "関係者",
