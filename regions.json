@@ -1,7 +1,7 @@
 {
  "meta": {
   "source": "Sales record for Malaysia.xlsx (Google Drive)",
-  "built": "2026-12-08",
+  "built": "2026-12-14",
   "note": "シートの From 欄(来店客の自己申告)。国籍ではない",
   "order": [
    "シンガポール",
@@ -72,6 +72,12 @@
    "en": "Selangor",
    "src": "Oct2026#48",
    "raw": "Selangor"
+  },
+  "355": {
+   "grp": "クアラルンプール",
+   "en": "Kuala Lumpur",
+   "src": "Dec2026#13",
+   "raw": "KL"
   },
   "268": {
    "grp": "セランゴール",
@@ -537,6 +543,107 @@
    "src": "Dec2026#17",
    "raw": "KL"
   },
+  "360": {
+   "grp": "ジョホール(地元)",
+   "en": "Johor (local)",
+   "src": "Dec2026#18",
+   "raw": "Johor"
+  },
+  "361": {
+   "grp": "クアラルンプール",
+   "en": "Kuala Lumpur",
+   "src": "Dec2026#19",
+   "raw": "KL"
+  },
+  "362": {
+   "grp": "クアラルンプール",
+   "en": "Kuala Lumpur",
+   "src": "Dec2026#20",
+   "raw": "KL"
+  },
+  "363": {
+   "grp": "クアラルンプール",
+   "en": "Kuala Lumpur",
+   "src": "Dec2026#21",
+   "raw": "KL"
+  },
+  "364": {
+   "grp": "セランゴール",
+   "en": "Selangor",
+   "src": "Dec2026#22",
+   "raw": "Selangor"
+  },
+  "365": {
+   "grp": "クアラルンプール",
+   "en": "Kuala Lumpur",
+   "src": "Dec2026#23",
+   "raw": "KL"
+  },
+  "366": {
+   "grp": "セランゴール",
+   "en": "Selangor",
+   "src": "Dec2026#24",
+   "raw": "Selangor"
+  },
+  "367": {
+   "grp": "その他マレーシア",
+   "en": "Other Malaysia",
+   "src": "Dec2026#25",
+   "raw": "Sabah"
+  },
+  "368": {
+   "grp": "セランゴール",
+   "en": "Selangor",
+   "src": "Dec2026#26",
+   "raw": "Selangor"
+  },
+  "369": {
+   "grp": "不明",
+   "en": "Unknown",
+   "src": "Dec2026#27"
+  },
+  "370": {
+   "grp": "クアラルンプール",
+   "en": "Kuala Lumpur",
+   "src": "Dec2026#28",
+   "raw": "KL"
+  },
+  "371": {
+   "grp": "その他マレーシア",
+   "en": "Other Malaysia",
+   "src": "Dec2026#29",
+   "raw": "Sabah"
+  },
+  "372": {
+   "grp": "セランゴール",
+   "en": "Selangor",
+   "src": "Dec2026#30",
+   "raw": "Selangor"
+  },
+  "373": {
+   "grp": "ジョホール(地元)",
+   "en": "Johor (local)",
+   "src": "Dec2026#31",
+   "raw": "Johor"
+  },
+  "374": {
+   "grp": "セランゴール",
+   "en": "Selangor",
+   "src": "Dec2026#32",
+   "raw": "Selangor"
+  },
+  "375": {
+   "grp": "ジョホール(地元)",
+   "en": "Johor (local)",
+   "src": "Dec2026#33",
+   "raw": "JB"
+  },
+  "376": {
+   "grp": "シンガポール",
+   "en": "Singapore",
+   "src": "Dec2026#34",
+   "raw": "SG"
+  },
   "88": {
    "grp": "関係者",
    "en": "Staff / family",
@@ -637,12 +744,6 @@
    "en": "Johor (local)",
    "src": "Oct2026#43",
    "raw": "Johor"
-  },
-  "267": {
-   "grp": "シンガポール",
-   "en": "Singapore",
-   "src": "Nov2026#9",
-   "raw": "SG"
   },
   "40": {
    "grp": "関係者",
@@ -1024,6 +1125,12 @@
    "src": "Sep2026#57",
    "raw": "SG"
   },
+  "267": {
+   "grp": "シンガポール",
+   "en": "Singapore",
+   "src": "Nov2026#9",
+   "raw": "SG"
+  },
   "209": {
    "grp": "シンガポール",
    "en": "Singapore",
@@ -1107,18 +1214,6 @@
    "en": "Singapore",
    "src": "Oct2026#42",
    "raw": "SG"
-  },
-  "263": {
-   "grp": "シンガポール",
-   "en": "Singapore",
-   "src": "Nov2026#6",
-   "raw": "SG"
-  },
-  "264": {
-   "grp": "ジョホール(地元)",
-   "en": "Johor (local)",
-   "src": "Nov2026#7",
-   "raw": "Johor"
   },
   "34": {
    "grp": "シンガポール",
@@ -1548,6 +1643,18 @@
    "src": "Sep2026#59",
    "raw": "Selangor"
   },
+  "263": {
+   "grp": "シンガポール",
+   "en": "Singapore",
+   "src": "Nov2026#6",
+   "raw": "SG"
+  },
+  "264": {
+   "grp": "ジョホール(地元)",
+   "en": "Johor (local)",
+   "src": "Nov2026#7",
+   "raw": "Johor"
+  },
   "203": {
    "grp": "その他マレーシア",
    "en": "Other Malaysia",
@@ -1776,6 +1883,18 @@
    "src": "Oct2026#24",
    "raw": "KL"
   },
+  "260": {
+   "grp": "クアラルンプール",
+   "en": "Kuala Lumpur",
+   "src": "Nov2026#3",
+   "raw": "KL"
+  },
+  "266": {
+   "grp": "その他マレーシア",
+   "en": "Other Malaysia",
+   "src": "Nov2026#8",
+   "raw": "Penang"
+  },
   "243": {
    "grp": "その他マレーシア",
    "en": "Other Malaysia",
@@ -1793,18 +1912,6 @@
    "en": "Selangor",
    "src": "Oct2026#45",
    "raw": "Selangor"
-  },
-  "260": {
-   "grp": "クアラルンプール",
-   "en": "Kuala Lumpur",
-   "src": "Nov2026#3",
-   "raw": "KL"
-  },
-  "266": {
-   "grp": "その他マレーシア",
-   "en": "Other Malaysia",
-   "src": "Nov2026#8",
-   "raw": "Penang"
   },
   "261": {
    "grp": "クアラルンプール",
