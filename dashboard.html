@@ -233,6 +233,8 @@ svg{display:block;width:100%;height:auto}
 .grid{stroke:var(--border-color);stroke-width:1}
 .axis{stroke:rgba(255,255,255,.14);stroke-width:1}
 .ax{fill:var(--text-muted);font-family:var(--font-body);font-size:10.5px;font-variant-numeric:tabular-nums}
+/* 週別グラフで月が替わった日付。どこから新しい月かを目で拾えるように */
+.axm{fill:var(--accent-orange);font-weight:700}
 .axb{fill:var(--text-secondary);font-family:var(--font-heading);font-size:11.5px;font-weight:500}
 .dlab{fill:var(--text-primary);font-family:var(--font-heading);font-size:11.5px;font-weight:600;
   font-variant-numeric:tabular-nums}
@@ -994,12 +996,20 @@ const jd = s => s.slice(5).replace('-','/');
 // 週別グラフの期間表記。月は「並びの先頭」と「月が変わったところ」だけに付け、
 // それ以外は日だけにする(例: 11/16–22, 23–29, 30–12/6, 7–13)。
 const md = s => { const [, m, d] = s.split('-').map(Number); return [m, d]; };
+// 月を付けた日付は太字・色付き(.axm)にする。戻り値は [文字列, 月付きか] の並び
 function compactRange(r, prev){
   const [sm, sd] = md(r.start), [em, ed] = md(r.end);
   const pm = prev ? md(prev.end)[0] : null;
-  const a = sm === pm ? `${sd}` : `${sm}/${sd}`;
-  const b = em === sm ? `${ed}` : `${em}/${ed}`;
-  return `${a}–${b}`;
+  const a = sm === pm ? [`${sd}`, false] : [`${sm}/${sd}`, true];
+  const b = em === sm ? [`${ed}`, false] : [`${em}/${ed}`, true];
+  return [a, ['–', false], b];
+}
+function fillRange(el, parts){
+  parts.forEach(([t, mon]) => {
+    const sp = document.createElementNS(NS, 'tspan');
+    if (mon) sp.setAttribute('class', 'axm');
+    sp.textContent = t; el.appendChild(sp);
+  });
 }
 const WD = ['月','火','水','木','金','土','日'];
 const wdOf = s => { const [y,m,d]=s.split('-').map(Number); return WD[(new Date(Date.UTC(y,m-1,d)).getUTCDay()+6)%7]; };
@@ -1351,8 +1361,8 @@ function periodBar(hostId, rows, opts){
     const l1 = svgEl('text',{x:cx,y:H-MB+22,'text-anchor':'middle',class:'axb'});
     l1.setAttribute('style','font-size:13px'); l1.textContent = tl(r.label); s.appendChild(l1);
     const l2 = svgEl('text',{x:cx,y:H-MB+38,'text-anchor':'middle',class:'ax'});
-    l2.textContent = opts.compactDates ? compactRange(r, i ? rows[i-1] : null)
-                                       : `${jd(r.start)}–${jd(r.end)}`;
+    if (opts.compactDates) fillRange(l2, compactRange(r, i ? rows[i-1] : null));
+    else l2.textContent = `${jd(r.start)}–${jd(r.end)}`;
     s.appendChild(l2);
     if (r.ongoing){
       const l3 = svgEl('text',{x:cx,y:H-MB+53,'text-anchor':'middle',class:'ax'});
