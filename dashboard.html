@@ -991,6 +991,16 @@ const SW = v => `<i class="sw" style="background:var(${v})"></i>`;
 const sub = t => ` <span style="color:var(--text-muted);font-size:.9em">(${t})</span>`;
 const uCell = (u, shoe) => `${u}${sub('靴'+shoe)}`;
 const jd = s => s.slice(5).replace('-','/');
+// 週別グラフの期間表記。月は「並びの先頭」と「月が変わったところ」だけに付け、
+// それ以外は日だけにする(例: 11/16–22, 23–29, 30–12/6, 7–13)。
+const md = s => { const [, m, d] = s.split('-').map(Number); return [m, d]; };
+function compactRange(r, prev){
+  const [sm, sd] = md(r.start), [em, ed] = md(r.end);
+  const pm = prev ? md(prev.end)[0] : null;
+  const a = sm === pm ? `${sd}` : `${sm}/${sd}`;
+  const b = em === sm ? `${ed}` : `${em}/${ed}`;
+  return `${a}–${b}`;
+}
 const WD = ['月','火','水','木','金','土','日'];
 const wdOf = s => { const [y,m,d]=s.split('-').map(Number); return WD[(new Date(Date.UTC(y,m-1,d)).getUTCDay()+6)%7]; };
 const isWknd = s => { const w = wdOf(s); return w==='土'||w==='日'; };
@@ -1341,7 +1351,9 @@ function periodBar(hostId, rows, opts){
     const l1 = svgEl('text',{x:cx,y:H-MB+22,'text-anchor':'middle',class:'axb'});
     l1.setAttribute('style','font-size:13px'); l1.textContent = tl(r.label); s.appendChild(l1);
     const l2 = svgEl('text',{x:cx,y:H-MB+38,'text-anchor':'middle',class:'ax'});
-    l2.textContent = `${jd(r.start)}–${jd(r.end)}`; s.appendChild(l2);
+    l2.textContent = opts.compactDates ? compactRange(r, i ? rows[i-1] : null)
+                                       : `${jd(r.start)}–${jd(r.end)}`;
+    s.appendChild(l2);
     if (r.ongoing){
       const l3 = svgEl('text',{x:cx,y:H-MB+53,'text-anchor':'middle',class:'ax'});
       l3.setAttribute('style','fill:var(--warn)'); l3.textContent = '進行中'; s.appendChild(l3);
@@ -1361,7 +1373,7 @@ function periodBar(hostId, rows, opts){
   });
 }
 section('s-month', function(D){ periodBar('c-monthbar', D.monthly, {W:620, bw:140}); });
-section('s-week',  function(D){ periodBar('c-weekbar',  weekFilter(D, $('#f-week-month')), {W:920, bw:96}); });
+section('s-week',  function(D){ periodBar('c-weekbar',  weekFilter(D, $('#f-week-month')), {W:920, bw:96, compactDates:true}); });
 
 /* ═══ 4. Daily chart(月ごと・月火は店舗休業日)══════════ */
 section('b-daily', function(D, K, M){
