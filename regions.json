@@ -1,7 +1,7 @@
 {
  "meta": {
   "source": "Sales record for Malaysia.xlsx (Google Drive)",
-  "built": "2026-12-14",
+  "built": "2026-12-22",
   "note": "シートの From 欄(来店客の自己申告)。国籍ではない",
   "order": [
    "シンガポール",
@@ -72,12 +72,6 @@
    "en": "Selangor",
    "src": "Oct2026#48",
    "raw": "Selangor"
-  },
-  "355": {
-   "grp": "クアラルンプール",
-   "en": "Kuala Lumpur",
-   "src": "Dec2026#13",
-   "raw": "KL"
   },
   "268": {
    "grp": "セランゴール",
@@ -519,6 +513,12 @@
    "src": "Dec2026#12",
    "raw": "Selangor"
   },
+  "355": {
+   "grp": "クアラルンプール",
+   "en": "Kuala Lumpur",
+   "src": "Dec2026#13",
+   "raw": "KL"
+  },
   "356": {
    "grp": "クアラルンプール",
    "en": "Kuala Lumpur",
@@ -643,6 +643,84 @@
    "en": "Singapore",
    "src": "Dec2026#34",
    "raw": "SG"
+  },
+  "377": {
+   "grp": "クアラルンプール",
+   "en": "Kuala Lumpur",
+   "src": "Dec2026#35",
+   "raw": "KL"
+  },
+  "378": {
+   "grp": "クアラルンプール",
+   "en": "Kuala Lumpur",
+   "src": "Dec2026#36",
+   "raw": "KL"
+  },
+  "379": {
+   "grp": "クアラルンプール",
+   "en": "Kuala Lumpur",
+   "src": "Dec2026#37",
+   "raw": "KL"
+  },
+  "380": {
+   "grp": "ジョホール(地元)",
+   "en": "Johor (local)",
+   "src": "Dec2026#38",
+   "raw": "Johor"
+  },
+  "381": {
+   "grp": "シンガポール",
+   "en": "Singapore",
+   "src": "Dec2026#39",
+   "raw": "SG"
+  },
+  "382": {
+   "grp": "シンガポール",
+   "en": "Singapore",
+   "src": "Dec2026#40",
+   "raw": "SG"
+  },
+  "383": {
+   "grp": "シンガポール",
+   "en": "Singapore",
+   "src": "Dec2026#41",
+   "raw": "SG"
+  },
+  "384": {
+   "grp": "シンガポール",
+   "en": "Singapore",
+   "src": "Dec2026#42",
+   "raw": "SG"
+  },
+  "385": {
+   "grp": "ジョホール(地元)",
+   "en": "Johor (local)",
+   "src": "Dec2026#43",
+   "raw": "Johor"
+  },
+  "386": {
+   "grp": "クアラルンプール",
+   "en": "Kuala Lumpur",
+   "src": "Dec2026#44",
+   "raw": "KL"
+  },
+  "387": {
+   "grp": "セランゴール",
+   "en": "Selangor",
+   "src": "Dec2026#45",
+   "raw": "Selangor"
+  },
+  "388": {
+   "grp": "シンガポール",
+   "en": "Singapore",
+   "src": "Dec2026#46",
+   "raw": "SG"
+  },
+  "389": {
+   "grp": "ジョホール(地元)",
+   "en": "Johor (local)",
+   "src": "Dec2026#47",
+   "raw": "Johor"
   },
   "88": {
    "grp": "関係者",
