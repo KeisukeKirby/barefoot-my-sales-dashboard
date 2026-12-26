@@ -19,6 +19,7 @@ OUT = os.path.join(HERE, 'regions.json')
 GROUP = {
     'SG': ('シンガポール', 'Singapore'),
     'Singapore': ('シンガポール', 'Singapore'),
+    'Korean in SG': ('シンガポール', 'Singapore'),   # 12/25 の 398。国籍ではなく在住地で寄せる
     'JB': ('ジョホール(地元)', 'Johor (local)'),
     'Johor': ('ジョホール(地元)', 'Johor (local)'),
     'KL': ('クアラルンプール', 'Kuala Lumpur'),
@@ -37,7 +38,7 @@ GROUP = {
 }
 
 # 地名としてそのまま出してよい値
-PLACES = {'SG', 'Singapore', 'JB', 'Johor', 'KL', 'Selangor', 'Penang',
+PLACES = {'SG', 'Singapore', 'Korean in SG', 'JB', 'Johor', 'KL', 'Selangor', 'Penang',
           'Negeri Sembilan', 'Perak', 'Kedah', 'Sabah', 'Sarawak',
           'EU', 'London', 'Italy'}
 
