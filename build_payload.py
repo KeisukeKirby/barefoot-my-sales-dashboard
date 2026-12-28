@@ -93,7 +93,7 @@ def isev(o):
 # データ基準日。エクスポートは注文のあった日しか教えてくれないので、
 # 「この日まで確認済み(売上ゼロの日を含む)」をここに置く。
 # データの最終日がこれより後ならデータ側を採るので、更新を忘れても短くはならない。
-ASOF = os.environ.get('ASOF', '2026-12-25')      # 12/26 のエクスポートで 12/25 まで確認済み
+ASOF = os.environ.get('ASOF', '2026-12-27')      # 12/28 のエクスポートで 12/27 まで確認済み
 
 d0 = datetime.date(*map(int, min(o['date'] for o in O).split('-')))
 d1 = max(datetime.date(*map(int, max(o['date'] for o in O).split('-'))),

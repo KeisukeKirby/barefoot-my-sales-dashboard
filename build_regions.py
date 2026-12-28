@@ -31,6 +31,7 @@ GROUP = {
     'Sabah': ('その他マレーシア', 'Other Malaysia'),
     'Sarawak': ('その他マレーシア', 'Other Malaysia'),
     'EU': ('その他海外', 'Other overseas'),
+    'Indonesia': ('その他海外', 'Other overseas'),
     'London': ('その他海外', 'Other overseas'),
     'Italy': ('その他海外', 'Other overseas'),
     'Local': ('不明', 'Unknown'),          # 「地元」の意味か判然としないため不明扱い
@@ -40,7 +41,7 @@ GROUP = {
 # 地名としてそのまま出してよい値
 PLACES = {'SG', 'Singapore', 'Korean in SG', 'JB', 'Johor', 'KL', 'Selangor', 'Penang',
           'Negeri Sembilan', 'Perak', 'Kedah', 'Sabah', 'Sarawak',
-          'EU', 'London', 'Italy'}
+          'EU', 'London', 'Italy', 'Indonesia'}
 
 # From 欄には地名の代わりに従業員・親族の名前が入っている行がある。
 # 名前をこの public なリポジトリに書かないため、判定に使う文字列は
